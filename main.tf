@@ -175,6 +175,10 @@ resource "aws_iam_user" "github_actions" {
 # 2. Criar as Chaves de Acesso Permanentes para este utilizador
 resource "aws_iam_access_key" "github_actions_key" {
   user = aws_iam_user.github_actions.name
+  # ADICIONE ESTE BLOCO:
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # 3. Criar a Política de Permissões (Apenas S3 e CloudFront deste projeto)

@@ -1,0 +1,29 @@
+name: Deploy Portfólio Estático
+
+on:
+  push:
+    branches:
+      - main # Executa sempre que fizer push para a branch main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout do Código
+      uses: actions/checkout@v4
+
+    - name: Configurar Credenciais AWS
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+
+    - name: Sincronizar Ficheiros com S3
+      run: |
+        aws s3 sync ./dist/ s3://meu-site-estatico-unico-12345 --delete
+
+    - name: Limpar Cache do CloudFront (Invalidation)
+      run: |
+        aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DIST_ID }} --paths "/*"
+
